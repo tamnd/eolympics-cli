@@ -1,0 +1,10 @@
+title       = "eoly"
+baseURL     = "https://eolympics-cli.tamnd.com/"
+description = "Read public eolymp.com problems and contests"
+contentDir  = "content"
+outputDir   = "public"
+theme       = "tago-doks"
+syntaxHighlight = "true"
+
+[params]
+github = "https://github.com/tamnd/eolympics-cli"
