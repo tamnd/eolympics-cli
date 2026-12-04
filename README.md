@@ -26,10 +26,12 @@ docker run --rm ghcr.io/tamnd/eoly:latest --help
 ## Usage
 
 ```bash
-eoly page <path>                      # fetch one page as a record
-eoly page <path> -o json              # as JSON, ready for jq
-eoly page <path> --template '{{.Body}}'  # just the readable body text
-eoly links <path>                     # the pages it links to, one per line
+eoly list                             # list problems (newest first)
+eoly list --difficulty easy -n 20     # easy problems, 20 results
+eoly list --difficulty hard           # hard problems only
+eoly problem <id>                     # fetch one problem by id
+eoly search <query>                   # full-text search problems
+eoly problem <id> -o json             # as JSON, ready for jq
 eoly --help                           # the whole command tree
 ```
 
@@ -38,10 +40,13 @@ Every command shares one output contract: `-o table|json|jsonl|csv|tsv|url|raw`,
 The default adapts to where output goes (a table on a terminal, JSONL in a
 pipe), so the same command reads well by hand and parses cleanly downstream.
 
-This is a fresh scaffold. It ships one example resource type, `page`, wired end
-to end. Model the real eolympics records in `eolympics/` and declare their
-operations in `eolympics/domain.go`; each one becomes a command, an HTTP
-route, and an MCP tool at once.
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `eoly list` | List problems from eolymp.com |
+| `eoly problem <id>` | Fetch a single problem by numeric id |
+| `eoly search <query>` | Search problems by keyword |
 
 ## Serve it
 
@@ -49,13 +54,13 @@ The same operations are available over HTTP and as an MCP tool set for agents,
 with no extra code:
 
 ```bash
-eoly serve --addr :7777    # GET /v1/page/<path>  returns NDJSON
+eoly serve --addr :7777    # GET /v1/problem/<id>  returns NDJSON
 eoly mcp                   # speak MCP over stdio
 ```
 
 ## Use it as a resource-URI driver
 
-`eoly` registers a `eolympics` domain the way a program registers a
+`eoly` registers an `eolympics` domain the way a program registers a
 database driver with `database/sql`. A host enables it with one blank import:
 
 ```go
@@ -63,13 +68,11 @@ import _ "github.com/tamnd/eolympics-cli/eolympics"
 ```
 
 Then [ant](https://github.com/tamnd/ant) (or any program that links the package)
-dereferences `eolympics://` URIs without knowing anything about eolympics:
+dereferences `eolympics://` URIs without knowing anything about eolymp.com:
 
 ```bash
-ant get eolympics://page/<path>   # fetch the record
-ant cat eolympics://page/<path>   # just the body text
-ant ls  eolympics://page/<path>   # the pages it links to, each addressable
-ant url eolympics://page/<path>   # the live https URL
+ant get eolympics://problem/<id>   # fetch the record
+ant url eolympics://problem/<id>   # the live https URL
 ```
 
 ## Development
